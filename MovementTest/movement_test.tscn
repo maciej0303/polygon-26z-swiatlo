@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bb5wnqwbxk57d"]
 
 [ext_resource type="Texture2D" uid="uid://cdef7svr6p5ii" path="res://icon.svg" id="1_1njjq"]
+[ext_resource type="Script" uid="uid://bwywawil5yyia" path="res://MovementTest/run_manager.gd" id="1_al7ao"]
 [ext_resource type="Script" uid="uid://bna3ofovbgybv" path="res://MovementTest/player_movement.gd" id="2_1lu3o"]
 [ext_resource type="Script" uid="uid://yynf4fqdncv4" path="res://decor_spawner.gd" id="2_bsvsu"]
 [ext_resource type="Texture2D" uid="uid://ct7l17g8vyib" path="res://temp/Birch1.png" id="2_jn6rs"]
@@ -15,7 +16,9 @@
 [ext_resource type="PackedScene" uid="uid://ci62q7ag51g0d" path="res://Items/Molotov/molotov_on_hit.tscn" id="10_ojbi6"]
 [ext_resource type="Shader" uid="uid://kqyw3tgeb412" path="res://MovementTest/Player/vignette.gdshader" id="10_r4mkw"]
 [ext_resource type="Script" uid="uid://ccdp4v2ekah2g" path="res://MovementTest/Player/hurt_vignette.gd" id="11_etlyl"]
+[ext_resource type="PackedScene" uid="uid://drxt1et1g12aw" path="res://UI/GameOverScreen/game_over_screen.tscn" id="16_3dm8g"]
 [ext_resource type="Shader" uid="uid://dtuehncgrk64w" path="res://MovementTest/color_reduce.gdshader" id="16_dpkva"]
+[ext_resource type="Script" uid="uid://diexgxf3bdio0" path="res://UI/Health/health_display.gd" id="18_ixjyn"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_bsvsu"]
 sky_top_color = Color(0.1612, 0.22320001, 0.31, 1)
@@ -142,6 +145,30 @@ shader_parameter/pulse_speed = 0.54000002565
 shader_parameter/pulse_amount = 0.174000008265
 shader_parameter/max_alpha = 0.274000013015
 
+[sub_resource type="Gradient" id="Gradient_ixjyn"]
+offsets = PackedFloat32Array(0, 0.90584415, 1)
+colors = PackedColorArray(0, 0, 0, 1, 0.19607843, 0.19607843, 0.19607843, 1, 0.2, 0.2, 0.2, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_3dm8g"]
+gradient = SubResource("Gradient_ixjyn")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_3dm8g"]
+offsets = PackedFloat32Array(0, 0.8798701, 0.9512987, 1)
+colors = PackedColorArray(1, 0, 0, 1, 0.5614973, 0.106951885, 0.106951885, 1, 0.19607843, 0.19607843, 0.19607843, 1, 0.2, 0.2, 0.2, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_nd1ib"]
+gradient = SubResource("Gradient_3dm8g")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_16d1p"]
 shader = ExtResource("16_dpkva")
 shader_parameter/effect_strength = 1.0
@@ -155,7 +182,9 @@ shader_parameter/color_grad_lights = Color(1, 1, 0, 1)
 shader_parameter/color_grad_midpoint = 0.25
 shader_parameter/color_grad_strength = 0.25
 
-[node name="MovementTest" type="Node3D" unique_id=154448792]
+[node name="MovementTest" type="Node3D" unique_id=154448792 node_paths=PackedStringArray("base_collider")]
+script = ExtResource("1_al7ao")
+base_collider = NodePath("Floor/Spawner/EnemyTarget/BaseCollider")
 metadata/_edit_lock_ = true
 
 [node name="EditorLight" type="OmniLight3D" parent="." unique_id=721813789]
@@ -302,9 +331,9 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -20,
 material_override = SubResource("ORMMaterial3D_mgd1y")
 mesh = SubResource("PlaneMesh_p7plr")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1726018451]
+[node name="CanvasLayer2" type="CanvasLayer" parent="." unique_id=1627404847]
 
-[node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=498572189 node_paths=PackedStringArray("base_collider")]
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer2" unique_id=498572189 node_paths=PackedStringArray("base_collider")]
 material = SubResource("ShaderMaterial_ogpyc")
 instance_shader_parameters/size = 0.0
 anchors_preset = 15
@@ -312,10 +341,34 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("11_etlyl")
 base_collider = NodePath("../../Floor/Spawner/EnemyTarget/BaseCollider")
 
-[node name="PixelDitherShader" type="ColorRect" parent="CanvasLayer" unique_id=2098464932]
+[node name="BaseHealthDisp" type="MarginContainer" parent="CanvasLayer2" unique_id=2134176899 node_paths=PackedStringArray("progress_bar")]
+custom_minimum_size = Vector2(96, 32)
+offset_right = 96.0
+offset_bottom = 32.0
+script = ExtResource("18_ixjyn")
+progress_bar = NodePath("TextureProgressBar")
+
+[node name="TextureProgressBar" type="TextureProgressBar" parent="CanvasLayer2/BaseHealthDisp" unique_id=1532637460]
+layout_mode = 2
+value = 30.0
+nine_patch_stretch = true
+stretch_margin_left = 16
+stretch_margin_top = 16
+stretch_margin_right = 16
+stretch_margin_bottom = 16
+texture_under = SubResource("GradientTexture2D_3dm8g")
+texture_progress = SubResource("GradientTexture2D_nd1ib")
+
+[node name="GameOverScreen" parent="CanvasLayer2" unique_id=1130889000 node_paths=PackedStringArray("run_manager") instance=ExtResource("16_3dm8g")]
+run_manager = NodePath("../..")
+
+[node name="Shaders" type="CanvasLayer" parent="." unique_id=1726018451]
+
+[node name="PixelDitherShader" type="ColorRect" parent="Shaders" unique_id=2098464932]
 material = SubResource("ShaderMaterial_16d1p")
 use_parent_material = true
 anchors_preset = 15
@@ -323,3 +376,4 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2

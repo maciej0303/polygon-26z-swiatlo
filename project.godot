@@ -18,6 +18,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 SceneSwitcher="*uid://u6iav443pf4t"
+GameData="*uid://cl5kfn8s2e57m"
 
 [display]
 
